@@ -192,7 +192,7 @@
         const container = document.getElementById('chwilowki-list');
         try {
             // JSON z serwera (możesz też użyć bezpośrednio URL z GAS)
-            const res = await fetch('/api/chwilowki.json');
+            const res = await fetch('/ekonto-api/api/chwilowki.json');
             const oferty = await res.json();
 
             if (!oferty.length) {
