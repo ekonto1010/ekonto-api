@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking Chwilówek Online | Porównaj oferty</title>
+    <style>
+        /* --- TEN SAM STYL CO W Q&A (sps-*) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #f0f0f0;
+            padding: 30px 10px;
+        }
+
+        .sps-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sps-frame {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .sps-top-bar {
+            background: #333;
+            padding: 10px 18px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .sps-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-r {
+            background: #ff5f56;
+        }
+
+        .dot-y {
+            background: #ffbd2e;
+        }
+
+        .dot-g {
+            background: #27c93f;
+        }
+
+        .sps-section-title {
+            background: #f4f0ff;
+            padding: 40px 50px;
+            position: relative;
+        }
+
+        .sps-section-title::before {
+            content: "";
+            position: absolute;
+            left: 25px;
+            top: 40px;
+            bottom: 40px;
+            width: 4px;
+            background: #a55eea;
+        }
+
+        .sps-h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: #222;
+            margin: 0 0 8px 0;
+            line-height: 1.2;
+        }
+
+        .sps-sub {
+            font-size: 18px;
+            color: #555;
+            margin: 0;
+        }
+
+        .sps-section-body {
+            background: #f0f7ff;
+            padding: 40px 50px;
+        }
+
+        .chwilowki-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .chwilowka-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+            border: 1px solid #eef2f6;
+        }
+
+        .chwilowka-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .kwota {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .do_zaplaty {
+            font-size: 18px;
+            font-weight: 600;
+            color: #a55eea;
+            margin-bottom: 12px;
+        }
+
+        .okres,
+        .max_kwota,
+        .darmo,
+        .czas {
+            font-size: 14px;
+            color: #475569;
+            margin-top: 8px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            margin-top: 16px;
+            background: #a55eea;
+            color: #fff !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .cta-button:hover {
+            background: #7c3aed;
+        }
+
+        @media (max-width: 768px) {
+
+            .sps-section-title,
+            .sps-section-body {
+                padding: 30px 20px;
+            }
+
+            .chwilowki-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sps-container">
+        <div class="sps-frame">
+            <div class="sps-top-bar">
+                <div class="sps-dot dot-r"></div>
+                <div class="sps-dot dot-y"></div>
+                <div class="sps-dot dot-g"></div>
+            </div>
+
+            <div class="sps-section-title">
+                <h1 class="sps-h1">Ranking chwilówek online</h1>
+                <p class="sps-sub">Porównaj kwoty, koszty i czas wypłaty. Wybierz najlepszą ofertę!</p>
+            </div>
+
+            <div class="sps-section-body">
+                <div id="chwilowki-list" class="chwilowki-grid">
+                    <div class="chwilowka-card" style="text-align:center;">Ładowanie ofert...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadChwilowki() {
+        const container = document.getElementById('chwilowki-list');
+        try {
+            // JSON z serwera (możesz też użyć bezpośrednio URL z GAS)
+            const res = await fetch('/api/chwilowki.json');
+            const oferty = await res.json();
+
+            if (!oferty.length) {
+                container.innerHTML = '<div class="chwilowka-card">Brak ofert w rankingu</div>';
+                return;
+            }
+
+            container.innerHTML = oferty.map(o => `
+                <div class="chwilowka-card">
+                    <div class="kwota">💰 ${o.kwota_chwilowki || '?'}</div>
+                    <div class="do_zaplaty">💸 Do zapłaty: ${o.do_zaplaty_chwilowka || '?'}</div>
+                    <div class="okres">📅 Okres: ${o.okres_splaty_chwilowka || '?'}</div>
+                    <div class="max_kwota">🏧 Maksymalnie: ${o.max_kwota_chwilowka || '?'}</div>
+                    <div class="darmo">🎁 Pierwsza darmo: ${o.pierwsza_chwilowka_za_darmo || '?'}</div>
+                    <div class="czas">⏱️ Czas wypłaty: ${o.czas_wyplaty_chwilowka || '?'}</div>
+                    <a href="${o.link || '#'}" class="cta-button" target="_blank" rel="nofollow">👉 Weź chwilówkę</a>
+                </div>
+            `).join('');
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = '<div class="chwilowka-card">❌ Błąd ładowania ofert. Spróbuj później.</div>';
+        }
+    }
+    loadChwilowki();
+    </script>
+</body>
+
+</html>
