@@ -10,7 +10,8 @@
     <script>
         async function loadArticle() {
             try {
-                const res = await fetch('https://ekonto-bankowe.pl/api/mity_fakty.json');
+                // Użyj bezpośredniego URL z GitHub Pages
+                const res = await fetch('https://ekonto1010.github.io/ekonto-api/api/mity_fakty.json');
                 const articles = await res.json();
                 const art = articles.find(a => a.slug === 'konto-firmowe-portfel');
                 if (art && art.html) {
@@ -20,7 +21,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                document.getElementById('content').innerHTML = '<p>Błąd ładowania</p>';
+                document.getElementById('content').innerHTML = '<p>Błąd ładowania pliku</p>';
             }
         }
         loadArticle();
