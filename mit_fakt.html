@@ -13,7 +13,7 @@
                 // Użyj bezpośredniego URL z GitHub Pages
                 const res = await fetch('https://ekonto1010.github.io/ekonto-api/api/mity_fakty.json');
                 const articles = await res.json();
-                const art = articles.find(a => a.slug === 'konto-firmowe-portfel');
+               const art = articles[1];  //
                 if (art && art.html) {
                     document.getElementById('content').innerHTML = art.html;
                 } else {
