@@ -4,177 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Konto bankowe to tylko portfel? | Mity i fakty</title>
-    <style>
-        /* --- TEN SAM STYL CO W Q&A (sps-*) --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: #f0f0f0;
-            padding: 30px 10px;
-        }
-        .sps-container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        .sps-frame {
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-        .sps-top-bar {
-            background: #333;
-            padding: 10px 18px;
-            display: flex;
-            gap: 6px;
-        }
-        .sps-dot { width: 10px; height: 10px; border-radius: 50%; }
-        .dot-r { background: #ff5f56; }
-        .dot-y { background: #ffbd2e; }
-        .dot-g { background: #27c93f; }
-        .sps-section-title {
-            background: #f4f0ff;
-            padding: 40px 50px;
-            position: relative;
-        }
-        .sps-section-title::before {
-            content: "";
-            position: absolute;
-            left: 25px;
-            top: 40px;
-            bottom: 40px;
-            width: 4px;
-            background: #a55eea;
-        }
-        .sps-h1 {
-            font-size: 30px;
-            font-weight: 800;
-            color: #222;
-            margin: 0 0 8px 0;
-            line-height: 1.2;
-        }
-        .sps-sub {
-            font-size: 18px;
-            color: #555;
-            margin: 0;
-        }
-        .sps-section-intro {
-            background: #fff5e6;
-            padding: 40px 50px;
-            font-size: 16px;
-            line-height: 1.7;
-            color: #333;
-        }
-        .sps-section-body {
-            background: #f0f7ff;
-            padding: 40px 50px;
-        }
-        .sps-deco { margin-bottom: 30px; }
-        .deco-bar { height: 8px; background: #cce3ff; border-radius: 4px; margin-bottom: 8px; }
-        .sps-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        .mf-card {
-            background: #fff;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .m-head { color: #e74c3c; font-weight: 900; font-size: 12px; margin-bottom: 10px; text-transform: uppercase; }
-        .f-head { color: #27ae60; font-weight: 900; font-size: 12px; margin-bottom: 10px; text-transform: uppercase; }
-        .sps-section-conclusion {
-            background: #eafff2;
-            padding: 40px 50px;
-            border-top: 1px solid #d4f0de;
-        }
-        .concl-h3 { color: #27ae60; margin-top: 0; font-size: 24px; }
-        .cta-button {
-            display: block;
-            width: fit-content;
-            margin: 30px auto 0;
-            background: #a55eea;
-            color: #fff !important;
-            padding: 16px 40px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        @media (max-width: 768px) {
-            .sps-grid { grid-template-columns: 1fr; }
-            .sps-section-title, .sps-section-intro, .sps-section-body, .sps-section-conclusion { padding: 30px 20px; }
-        }
-    </style>
 </head>
 <body>
-<div class="sps-container">
-    <div class="sps-frame" id="mitFaktContent">
-        <div class="sps-top-bar">
-            <div class="sps-dot dot-r"></div>
-            <div class="sps-dot dot-y"></div>
-            <div class="sps-dot dot-g"></div>
-        </div>
-        <div style="text-align:center; padding: 40px;">Ładowanie artykułu...</div>
-    </div>
-</div>
-
-<script>
-    async function loadArticle() {
-        const container = document.getElementById('mitFaktContent');
-        try {
-            const res = await fetch('/api/mity_fakty.json');
-            const articles = await res.json();
-            // Wybieramy artykuł po slug – tutaj dla konta firmowego
-            const art = articles.find(a => a.slug === 'konto-firmowe-portfel');
-            if (!art) {
-                container.innerHTML = '<div class="sps-top-bar">...</div><div style="padding:40px;text-align:center;">Brak artykułu</div>';
-                return;
+    <div id="content">Ładowanie...</div>
+    <script>
+        async function loadArticle() {
+            try {
+                const res = await fetch('https://ekonto-bankowe.pl/api/mity_fakty.json');
+                const articles = await res.json();
+                const art = articles.find(a => a.slug === 'konto-firmowe-portfel');
+                if (art && art.html) {
+                    document.getElementById('content').innerHTML = art.html;
+                } else {
+                    document.getElementById('content').innerHTML = '<p>Artykuł nie znaleziony</p>';
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('content').innerHTML = '<p>Błąd ładowania</p>';
             }
-            container.innerHTML = `
-                <div class="sps-top-bar">
-                    <div class="sps-dot dot-r"></div>
-                    <div class="sps-dot dot-y"></div>
-                    <div class="sps-dot dot-g"></div>
-                </div>
-                <div class="sps-section-title">
-                    <h1 class="sps-h1">${art.tytul || art.html.match(/<h1 class="sps-h1">(.*?)<\/h1>/)?.[1] || 'Konto bankowe to tylko portfel?'}</h1>
-                    <p class="sps-sub">${art.podtytul || 'Dowiedz się, jak zmienić bank w sprawne centrum dowodzenia firmą.'}</p>
-                </div>
-                <div style="margin: 20px auto; max-width: 560px;">
-                    <iframe width="100%" height="315" src="https://www.youtube.com/embed/${art.video_id || 'PcmqBTzR11M'}" frameborder="0" allowfullscreen></iframe>
-                </div>
-                <div class="sps-section-intro">${art.wstep || art.html.match(/<div class="sps-section-intro">(.*?)<\/div>/)?.[1] || ''}</div>
-                <div class="sps-section-body">
-                    <div class="sps-deco">
-                        <div class="deco-bar" style="width: 100%;"></div>
-                        <div class="deco-bar" style="width: 70%;"></div>
-                    </div>
-                    <div class="sps-grid">
-                        <div class="mf-card"><div class="m-head">❌ MIT 1</div>${art.mit_1 || ''}</div>
-                        <div class="mf-card"><div class="f-head">✅ FAKT 1</div>${art.fakt_1 || ''}</div>
-                        <div class="mf-card"><div class="m-head">❌ MIT 2</div>${art.mit_2 || ''}</div>
-                        <div class="mf-card"><div class="f-head">✅ FAKT 2</div>${art.fakt_2 || ''}</div>
-                    </div>
-                </div>
-                <div class="sps-section-conclusion">
-                    <h3 class="concl-h3">Podsumowanie</h3>
-                    <p>${art.podsumowanie || 'Wyciśnij ze swojego banku więcej niż tylko przechowywanie środków...'}</p>
-                    <a href="${art.cta_url || 'https://ekonto-bankowe.pl/ranking-kont-firmowych'}" class="cta-button">${art.cta_tekst || 'ZOBACZ AKTUALNY RANKING KONT'}</a>
-                </div>
-            `;
-        } catch (err) {
-            console.error(err);
-            container.innerHTML = '<div class="sps-top-bar">...</div><div style="padding:40px;text-align:center;">❌ Błąd ładowania artykułu</div>';
         }
-    }
-    loadArticle();
-</script>
+        loadArticle();
+    </script>
 </body>
 </html>
